@@ -1,0 +1,9 @@
+{
+  "name": "jasmines-boutique",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node --env-file-if-exists=.env server.js" },
+  "dependencies": { "stripe": "^23.2.0" }
+}

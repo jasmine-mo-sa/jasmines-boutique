@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8f5ef">
+  <title>Thank you — Jasmine’s Boutique</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
+  <style>body{min-height:100vh;display:grid;place-items:center;background:#f4f1e9}.message{max-width:560px;padding:60px 35px;text-align:center}.message .brand{margin:0 auto 45px}.message .mark{font-size:36px;color:#9ba088}.message h1{font:500 clamp(40px,8vw,60px)/1.1 'Playfair Display',Georgia,serif;margin:16px 0}.message h1 em{color:#828a72}.message p{max-width:390px;margin:0 auto 26px;color:#77746d;font-size:13px;line-height:1.8}.message a{margin:auto}.status-error{color:#a05b45!important}</style>
+</head>
+<body>
+  <main class="message">
+    <a class="brand" href="/"><span class="brand-mark">J</span><span class="brand-name">Jasmine’s <i>Boutique</i></span></a>
+    <div class="mark">✳</div><span class="eyebrow" style="justify-content:center">ORDER STATUS</span>
+    <h1 id="title">Checking your<br><em>order details.</em></h1>
+    <p id="message">One moment while we confirm your checkout with Stripe.</p>
+    <a class="button button-dark" href="/">Continue exploring <span>→</span></a>
+  </main>
+  <script>
+    const title = document.querySelector('#title');
+    const message = document.querySelector('#message');
+    const sessionId = new URLSearchParams(location.search).get('session_id');
+    if (!sessionId) {
+      title.innerHTML = 'Thank you for<br><em>visiting us.</em>';
+      message.textContent = 'We could not find checkout details for this page. If you completed payment, please check your email for Stripe’s receipt.';
+    } else {
+      fetch(`/api/checkout-session?session_id=${encodeURIComponent(sessionId)}`)
+        .then(async response => {
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || 'Could not confirm checkout.');
+          if (data.paymentStatus === 'paid' || data.paymentStatus === 'no_payment_required') {
+            title.innerHTML = 'Thank you,<br><em>beautiful soul.</em>';
+            message.textContent = data.customerEmail ? `Your payment is confirmed. An order receipt is on its way to ${data.customerEmail}.` : 'Your payment is confirmed. Stripe will email your receipt shortly.';
+          } else {
+            title.innerHTML = 'Your payment is<br><em>processing.</em>';
+            message.textContent = 'Stripe is still confirming payment. We’ll update your order once it clears.';
+          }
+        })
+        .catch(() => {
+          title.innerHTML = 'We’re checking<br><em>your order.</em>';
+          message.textContent = 'Your checkout was submitted. Please check your email for Stripe’s receipt while we confirm the order.';
+        });
+    }
+  </script>
+</body>
+</html>
